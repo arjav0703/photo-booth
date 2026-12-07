@@ -23,8 +23,19 @@
         </div>
         <div class="controls">
           <button id="startCameraBtn" class="btn secondary">Start camera</button>
+          <button id="ratioBtn" class="btn secondary">Ratio: Portrait</button>
           <button id="timerBtn" class="btn primary" disabled>Start 3s timer</button>
           <button id="snapBtn" class="btn secondary" disabled>Snap now</button>
+        </div>
+        <div class="controls strip-controls">
+          <label class="inline-label">Strip
+            <select id="stripCount">
+              <option value="3" selected>3 photos</option>
+              <option value="4">4 photos</option>
+              <option value="2">2 photos</option>
+            </select>
+          </label>
+          <button id="stripBtn" class="btn secondary" disabled>Start strip</button>
         </div>
       </div>
 
@@ -35,9 +46,10 @@
           </div>
           <img id="preview" alt="Captured preview" class="hidden" />
         </div>
+        <div id="stripPreview" class="strip-preview hidden" aria-label="Strip preview"></div>
         <div class="controls">
           <button id="printBtn" class="btn primary" disabled>Print photo</button>
-          <button id="retakeBtn" class="btn secondary" disabled>Retake</button>
+          <button id="retakeBtn" class="btn secondary" disabled>Retake / Clear</button>
         </div>
         <details class="settings">
           <summary>Printer settings</summary>
