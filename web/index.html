@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Photo Booth Printer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <p class="eyebrow">MXW01 Thermal Photo Booth</p>
+      <h1>Snap. Preview. Print.</h1>
+      <p class="sub">Use your laptop camera, take a photo, then send it to the thermal printer.</p>
+    </header>
+
+    <section class="stage">
+      <div class="camera-card">
+        <div class="video-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <div id="countdown" class="countdown hidden" aria-live="polite">3</div>
+          <div id="flash" class="flash"></div>
+        </div>
+        <div class="controls">
+          <button id="startCameraBtn" class="btn secondary">Start camera</button>
+          <button id="timerBtn" class="btn primary" disabled>Start 3s timer</button>
+          <button id="snapBtn" class="btn secondary" disabled>Snap now</button>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-wrap">
+          <div id="previewPlaceholder" class="placeholder">
+            <span>Preview will appear here</span>
+          </div>
+          <img id="preview" alt="Captured preview" class="hidden" />
+        </div>
+        <div class="controls">
+          <button id="printBtn" class="btn primary" disabled>Print photo</button>
+          <button id="retakeBtn" class="btn secondary" disabled>Retake</button>
+        </div>
+        <details class="settings">
+          <summary>Printer settings</summary>
+          <div class="settings-grid">
+            <label>
+              Dither
+              <select id="dither">
+                <option value="floyd-steinberg" selected>Floyd-Steinberg (best)</option>
+                <option value="atkinson">Atkinson</option>
+                <option value="halftone">Halftone</option>
+                <option value="mean-threshold">Mean threshold</option>
+                <option value="none">None (exact width only)</option>
+              </select>
+            </label>
+            <label>
+              Intensity (0-255)
+              <input id="intensity" type="number" min="0" max="255" value="93" />
+            </label>
+            <label>
+              Device (optional)
+              <input id="device" type="text" placeholder="Name or BLE address" />
+            </label>
+            <label class="check">
+              <input id="topFirst" type="checkbox" />
+              Print top-first
+            </label>
+          </div>
+          <p class="hint">Leave device blank to auto-discover the printer. Make sure the printer is on and nearby.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="status-bar">
+      <div id="statusDot" class="dot idle"></div>
+      <p id="statusText">Ready. Start the camera to begin.</p>
+    </section>
+
+    <canvas id="canvas" class="hidden-canvas"></canvas>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

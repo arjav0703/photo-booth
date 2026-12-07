@@ -157,10 +157,10 @@ async def run_ble(image_data_buffer: bytes, device: Optional[str], intensity: in
         address = await get_device_address(device)
     except RuntimeError as e:
         logger.error(f"🛑 Printer discovery/address error: {e}")
-        return
+        return False
     except Exception as e:
         logger.error(f"🛑 Unexpected error during device scan: {e}")
-        return
+        return False
 
     logger.info(f"⏳ Attempting to connect to {address}...")
 
@@ -214,10 +214,10 @@ async def run_ble(image_data_buffer: bytes, device: Optional[str], intensity: in
 
             except BleakError as e:
                 logger.error(f"🛑 Error finding service/characteristics: {e}")
-                return
+                return False
             except Exception as e:
                 logger.error(f"🛑 Unexpected error getting characteristics: {e}")
-                return
+                return False
 
             try:
                 logger.info(f"Starting notifications on {notify_char.uuid}...")
@@ -225,7 +225,7 @@ async def run_ble(image_data_buffer: bytes, device: Optional[str], intensity: in
                 logger.info("✅ Notifications started.")
             except Exception as e:
                 logger.error(f"🛑 Failed to start notifications: {e}")
-                return
+                return False
 
             line_count = len(image_data_buffer) // cmds.PRINTER_WIDTH_BYTES
             logger.info(
@@ -246,7 +246,7 @@ async def run_ble(image_data_buffer: bytes, device: Optional[str], intensity: in
                 notification_state, cmds.CommandIDs.GET_STATUS, NOTIFICATION_TIMEOUT_S
             )
             if status_payload is None:
-                return
+                return False
 
             status_ok = False
             if len(status_payload) >= 13:
@@ -281,7 +281,7 @@ async def run_ble(image_data_buffer: bytes, device: Optional[str], intensity: in
                 notification_state, cmds.CommandIDs.PRINT, NOTIFICATION_TIMEOUT_S
             )
             if print_req_payload is None:
-                return
+                return False
 
             if len(print_req_payload) > 0 and print_req_payload[0] == 0:
                 logger.info("✅ Print request accepted (A9 response OK).")
@@ -289,7 +289,7 @@ async def run_ble(image_data_buffer: bytes, device: Optional[str], intensity: in
                 logger.error(
                     f"🛑 Printer rejected print request (A9). Payload: {print_req_payload.hex()}. Aborting."
                 )
-                return
+                return False
 
             logger.info(
                 f"Sending {len(image_data_buffer)} bytes of image data to {data_char.uuid}..."
@@ -337,13 +337,17 @@ async def run_ble(image_data_buffer: bytes, device: Optional[str], intensity: in
                 )
 
             await asyncio.sleep(1.0)
+            return True
 
     except BleakError as e:
         logger.error(f"🛑 Bluetooth Error: {e}")
+        return False
     except asyncio.TimeoutError:
         logger.error(f"🛑 Connection timed out to {address}")
+        return False
     except Exception as e:
         logger.error(f"🛑 An unexpected error occurred: {e}", exc_info=True)
+        return False
     finally:
         if client and client.is_connected:
             if notify_char_uuid:
