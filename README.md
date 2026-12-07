@@ -1,3 +1,5 @@
+adapted from https://github.com/jeremy46231/MXW01-catprinter/
+
 ![Cat Printer](./media/hackoclock.jpg)
 
 This project allows you to use the MXW01 thermal cat printer with Python. It
